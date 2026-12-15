@@ -7,7 +7,9 @@ import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import { duration, longDate } from "@/lib/format";
 
 export async function generateStaticParams() {
-  return (await listAlbums()).flatMap((a) => a.tracks.map((t) => ({ slug: a.slug, track: t.slug })));
+  // Cache Components needs at least one param to validate the build; an empty catalogue falls back to a placeholder that 404s.
+  const rows = (await listAlbums()).flatMap((a) => a.tracks.map((t) => ({ slug: a.slug, track: t.slug })));
+  return rows.length ? rows : [{ slug: "_", track: "_" }];
 }
 export async function generateMetadata({ params }: PageProps<"/albums/[slug]/[track]">): Promise<Metadata> {
   const { slug, track } = await params;

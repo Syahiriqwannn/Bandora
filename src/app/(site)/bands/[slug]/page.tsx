@@ -6,7 +6,11 @@ import { Artwork } from "@/components/Artwork";
 import { AlbumCard, BandCard, SectionHeading } from "@/components/Cards";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
-export async function generateStaticParams() { return (await listBands()).map((b) => ({ slug: b.slug })); }
+// Cache Components needs at least one param to validate the build; an empty catalogue falls back to a placeholder that 404s.
+export async function generateStaticParams() {
+  const rows = (await listBands()).map((b) => ({ slug: b.slug }));
+  return rows.length ? rows : [{ slug: "_" }];
+}
 
 export async function generateMetadata({ params }: PageProps<"/bands/[slug]">): Promise<Metadata> {
   const band = await getBand((await params).slug);

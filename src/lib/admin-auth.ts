@@ -1,11 +1,13 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "./auth/server";
 import { adminEmails, hasAuth } from "./config";
 
 /** Returns the admin's email, or null if not signed in / not on the allowlist. */
 export async function currentAdmin(): Promise<string | null> {
   if (!hasAuth) return null;
+  await connection(); // session depends on the request: never read it while prerendering
   const { data: session } = await auth.getSession();
   const email = session?.user?.email?.toLowerCase();
   return email && adminEmails.includes(email) ? email : null;

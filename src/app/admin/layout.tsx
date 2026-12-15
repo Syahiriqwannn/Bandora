@@ -31,17 +31,25 @@ async function AdminNav() {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="wrap pt-10 pb-16">
-      <p className="kicker !text-accent-hi mb-3">Admin</p>
-      <nav aria-label="Admin" className="flex items-center gap-6 border-b border-line pb-3 min-h-8">
-        <Suspense><AdminNav /></Suspense>
-      </nav>
-      {!canWrite && (
-        <p className="mt-4 border-l-2 border-accent pl-4 text-sm text-muted">
-          Demo mode: Neon isn&apos;t fully configured, so edits work on this page only and reset on refresh. See .env.example.
-        </p>
-      )}
-      <div className="mt-8"><Suspense fallback={<p className="text-muted">Loading…</p>}>{children}</Suspense></div>
-    </div>
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-accent focus:px-4 focus:py-2">Skip to content</a>
+      <header className="border-b border-line bg-bg2">
+        <div className="wrap flex h-14 items-center justify-between">
+          <Link href="/admin" className="display text-2xl">Bandora <span className="text-accent-hi">Admin</span></Link>
+          <Link href="/" target="_blank" rel="noopener" className="kicker hover:text-ink">View site ↗</Link>
+        </div>
+      </header>
+      <main id="main" className="wrap flex-1 pt-8 pb-16">
+        <nav aria-label="Admin" className="flex min-h-8 items-center gap-6 border-b border-line pb-3">
+          <Suspense><AdminNav /></Suspense>
+        </nav>
+        {!canWrite && (
+          <p className="mt-4 border-l-2 border-accent pl-4 text-sm text-muted">
+            Demo mode: Neon isn&apos;t fully configured, so edits work on this page only and reset on refresh. See .env.example.
+          </p>
+        )}
+        <div className="mt-8"><Suspense fallback={<p className="text-muted">Loading…</p>}>{children}</Suspense></div>
+      </main>
+    </>
   );
 }

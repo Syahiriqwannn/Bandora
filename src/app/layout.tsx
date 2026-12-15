@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Inter } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -12,15 +10,11 @@ export const metadata: Metadata = {
   description: "A global music encyclopedia: discover bands, explore their history, browse albums and songs.",
 };
 
+/** Bare shell shared by the public site ((site)) and the admin area (admin). Each adds its own chrome. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${anton.variable} ${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-accent focus:px-4 focus:py-2">Skip to content</a>
-        <Header />
-        <main id="main" className="flex-1">{children}</main>
-        <Footer />
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }
