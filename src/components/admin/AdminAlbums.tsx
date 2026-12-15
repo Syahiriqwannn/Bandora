@@ -1,13 +1,28 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
 import { deleteAlbum, upsertAlbum } from "@/app/admin/actions";
-import type { Album, AlbumType } from "@/lib/types";
-import { slugify } from "@/lib/format";
-import { Field, inputCls, LinkBadge, Modal } from "./AdminUI";
+import type { Album, AlbumType, Track } from "@/lib/types";
+import { duration, slugify } from "@/lib/format";
+import { Field, inputCls, LinkBadge, Modal, parseDuration, TracksEditor, type TrackDraft } from "./AdminUI";
 
 const TYPES: AlbumType[] = ["Album", "EP", "Single", "Live"];
-type Draft = { slug?: string; title: string; bandSlug: string; year: string; type: AlbumType; genre: string; label: string; spotifyAlbumId: string };
-const toDraft = (a: Album): Draft => ({ slug: a.slug, title: a.title, bandSlug: a.bandSlug, year: String(a.year), type: a.type, genre: a.genre, label: a.label, spotifyAlbumId: a.spotifyAlbumId ?? "" });
+type Draft = { slug?: string; title: string; bandSlug: string; year: string; type: AlbumType; genre: string; label: string; spotifyAlbumId: string; tracks: TrackDraft[] };
+
+/** Turns the editor rows into stored tracks: numbered in order, with stable unique slugs. */
+function buildTracks(rows: TrackDraft[]): Track[] {
+  const used = new Set(rows.map((t) => t.slug).filter(Boolean));
+  return rows.filter((t) => t.title.trim()).map((t, i) => {
+    let slug = t.slug;
+    if (!slug) {
+      const base = slugify(t.title) || `track-${i + 1}`;
+      slug = base;
+      for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+      used.add(slug);
+    }
+    return { slug, number: i + 1, title: t.title.trim(), durationSec: parseDuration(t.duration), spotifyTrackId: t.spotifyTrackId.trim() || null };
+  });
+}
+const toDraft = (a: Album): Draft => ({ slug: a.slug, title: a.title, bandSlug: a.bandSlug, year: String(a.year), type: a.type, genre: a.genre, label: a.label, spotifyAlbumId: a.spotifyAlbumId ?? "", tracks: a.tracks.map((t) => ({ slug: t.slug, title: t.title, duration: duration(t.durationSec), spotifyTrackId: t.spotifyTrackId ?? "" })) });
 
 export function AdminAlbums({ initial, bands, persist }: { initial: Album[]; bands: { slug: string; name: string }[]; persist: boolean }) {
   const [pending, start] = useTransition();
@@ -16,7 +31,7 @@ export function AdminAlbums({ initial, bands, persist }: { initial: Album[]; ban
   const [draft, setDraft] = useState<Draft | null>(null);
   const [toast, setToast] = useState("");
   const bandName = (slug: string) => bands.find((b) => b.slug === slug)?.name ?? slug;
-  const newDraft = (): Draft => ({ title: "", bandSlug: bands[0]?.slug ?? "", year: String(new Date().getFullYear()), type: "Album", genre: "", label: "", spotifyAlbumId: "" });
+  const newDraft = (): Draft => ({ title: "", bandSlug: bands[0]?.slug ?? "", year: String(new Date().getFullYear()), type: "Album", genre: "", label: "", spotifyAlbumId: "", tracks: [] });
 
   const shown = useMemo(() => rows.filter((a) => `${a.title} ${bandName(a.bandSlug)} ${a.genre}`.toLowerCase().includes(q.toLowerCase())),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -37,14 +52,14 @@ export function AdminAlbums({ initial, bands, persist }: { initial: Album[]; ban
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!draft) return;
-    const patch = { title: draft.title.trim(), bandSlug: draft.bandSlug, year: Number(draft.year) || 0, type: draft.type, genre: draft.genre.trim(), label: draft.label.trim(), spotifyAlbumId: draft.spotifyAlbumId.trim() || null };
+    const patch = { title: draft.title.trim(), bandSlug: draft.bandSlug, year: Number(draft.year) || 0, type: draft.type, genre: draft.genre.trim(), label: draft.label.trim(), spotifyAlbumId: draft.spotifyAlbumId.trim() || null, tracks: buildTracks(draft.tracks) };
     if (draft.slug) {
       const next = { ...rows.find((a) => a.slug === draft.slug)!, ...patch };
       return commit(next, () => setRows((r) => r.map((a) => (a.slug === next.slug ? next : a))), "Album updated");
     } else {
       const slug = slugify(patch.title);
       if (rows.some((a) => a.slug === slug)) return say("An album with that title already exists");
-      const next: Album = { ...patch, slug, releaseDate: `${patch.year}-01-01`, hue: Math.floor(Math.random() * 360), tracks: [], addedAt: new Date().toISOString().slice(0, 10), imageUrl: null };
+      const next: Album = { ...patch, slug, releaseDate: `${patch.year}-01-01`, hue: Math.floor(Math.random() * 360), addedAt: new Date().toISOString().slice(0, 10), imageUrl: null };
       return commit(next, () => setRows((r) => [next, ...r]), "Album added");
     }
   }
@@ -105,6 +120,7 @@ export function AdminAlbums({ initial, bands, persist }: { initial: Album[]; ban
             <Field label="Genre"><input className={inputCls} value={draft.genre} onChange={set("genre")} /></Field>
             <Field label="Label"><input className={inputCls} value={draft.label} onChange={set("label")} /></Field>
             <Field label="Spotify album ID"><input className={inputCls} value={draft.spotifyAlbumId} onChange={set("spotifyAlbumId")} /></Field>
+            <TracksEditor value={draft.tracks} onChange={(tracks) => setDraft((d) => d && { ...d, tracks })} />
             <div className="sm:col-span-2 mt-2 flex gap-3">
               <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>Cancel</button>

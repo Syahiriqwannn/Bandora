@@ -3,12 +3,12 @@ import { useMemo, useState, useTransition } from "react";
 import { deleteBand, upsertBand } from "@/app/admin/actions";
 import type { Band } from "@/lib/types";
 import { slugify } from "@/lib/format";
-import { Field, inputCls, LinkBadge, Modal } from "./AdminUI";
+import { Field, inputCls, LinkBadge, MembersEditor, Modal, type MemberDraft } from "./AdminUI";
 
-type Draft = { slug?: string; name: string; country: string; city: string; formed: string; genres: string; tagline: string; bio: string; spotifyArtistId: string; musicbrainzId: string };
+type Draft = { slug?: string; name: string; country: string; city: string; formed: string; genres: string; tagline: string; bio: string; spotifyArtistId: string; musicbrainzId: string; members: MemberDraft[] };
 
-const empty: Draft = { name: "", country: "", city: "", formed: "", genres: "", tagline: "", bio: "", spotifyArtistId: "", musicbrainzId: "" };
-const toDraft = (b: Band): Draft => ({ slug: b.slug, name: b.name, country: b.country, city: b.city, formed: String(b.formed), genres: b.genres.join(", "), tagline: b.tagline, bio: b.bio, spotifyArtistId: b.spotifyArtistId ?? "", musicbrainzId: b.musicbrainzId ?? "" });
+const empty: Draft = { name: "", country: "", city: "", formed: "", genres: "", tagline: "", bio: "", spotifyArtistId: "", musicbrainzId: "", members: [] };
+const toDraft = (b: Band): Draft => ({ slug: b.slug, name: b.name, country: b.country, city: b.city, formed: String(b.formed), genres: b.genres.join(", "), tagline: b.tagline, bio: b.bio, spotifyArtistId: b.spotifyArtistId ?? "", musicbrainzId: b.musicbrainzId ?? "", members: b.members.map((m) => ({ name: m.name, role: m.role, years: m.years, active: m.active })) });
 
 export function AdminBands({ initial, persist }: { initial: Band[]; persist: boolean }) {
   const [pending, start] = useTransition();
@@ -38,6 +38,7 @@ export function AdminBands({ initial, persist }: { initial: Band[]; persist: boo
       name: draft.name.trim(), country: draft.country.trim(), city: draft.city.trim(), formed: Number(draft.formed) || 0,
       genres: draft.genres.split(",").map((g) => g.trim()).filter(Boolean), tagline: draft.tagline.trim(), bio: draft.bio.trim(),
       spotifyArtistId: draft.spotifyArtistId.trim() || null, musicbrainzId: draft.musicbrainzId.trim() || null,
+      members: draft.members.map((m) => ({ name: m.name.trim(), role: m.role.trim(), years: m.years.trim(), active: m.active })).filter((m) => m.name),
     };
     if (draft.slug) {
       const next = { ...rows.find((b) => b.slug === draft.slug)!, ...patch };
@@ -101,6 +102,7 @@ export function AdminBands({ initial, persist }: { initial: Band[]; persist: boo
             <div className="sm:col-span-2"><Field label="Bio"><textarea rows={4} className={inputCls} value={draft.bio} onChange={set("bio")} /></Field></div>
             <Field label="Spotify artist ID"><input className={inputCls} value={draft.spotifyArtistId} onChange={set("spotifyArtistId")} /></Field>
             <Field label="MusicBrainz ID"><input className={inputCls} value={draft.musicbrainzId} onChange={set("musicbrainzId")} /></Field>
+            <MembersEditor value={draft.members} onChange={(members) => setDraft((d) => d && { ...d, members })} />
             <div className="sm:col-span-2 mt-2 flex gap-3">
               <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>Cancel</button>

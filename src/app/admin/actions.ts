@@ -37,9 +37,31 @@ async function run(fn: () => Promise<unknown>): Promise<Result> {
   catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Database error." }; }
 }
 
+const str = (v: unknown) => typeof v === "string";
+
+function invalidMembers(members: unknown): string | null {
+  if (!Array.isArray(members)) return "Members must be a list.";
+  const ok = members.every((m) => m && str(m.name) && m.name.trim() && str(m.role) && str(m.years) && typeof m.active === "boolean");
+  return ok ? null : "Each member needs a name, role, years and active flag.";
+}
+
+function invalidTracks(tracks: unknown): string | null {
+  if (!Array.isArray(tracks)) return "Tracks must be a list.";
+  const slugs = new Set<string>();
+  for (const [i, t] of tracks.entries()) {
+    if (!t || !str(t.slug) || !SLUG.test(t.slug) || !str(t.title) || !t.title.trim()) return "Each track needs a title and a valid slug.";
+    if (slugs.has(t.slug)) return `Duplicate track slug: ${t.slug}`;
+    slugs.add(t.slug);
+    if (t.number !== i + 1 || !Number.isInteger(t.durationSec) || t.durationSec < 0) return "Track numbers or durations are invalid.";
+  }
+  return null;
+}
+
 export async function upsertBand(band: Band): Promise<Result> {
   const blocked = await guard(); if (blocked) return blocked;
   if (!SLUG.test(band.slug) || !band.name?.trim()) return { ok: false, error: "A band needs a name and a valid slug." };
+  const bad = invalidMembers(band.members);
+  if (bad) return { ok: false, error: bad };
   const q = upsertSql("bands", bandToRow(band));
   return run(() => db().query(q.text, q.values));
 }
@@ -53,6 +75,8 @@ export async function upsertAlbum(album: Album): Promise<Result> {
   const blocked = await guard(); if (blocked) return blocked;
   if (!SLUG.test(album.slug) || !album.title?.trim()) return { ok: false, error: "An album needs a title and a valid slug." };
   if (!TYPES.includes(album.type)) return { ok: false, error: "Invalid album type." };
+  const bad = invalidTracks(album.tracks);
+  if (bad) return { ok: false, error: bad };
   const q = upsertSql("albums", albumToRow(album));
   return run(() => db().query(q.text, q.values));
 }
