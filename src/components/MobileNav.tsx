@@ -19,7 +19,7 @@ export function MobileNav({ items }: { items: { href: string; label: string }[] 
       </button>
       {open && (
         <nav id="mobile-menu" aria-label="Mobile" className="fixed inset-x-0 top-16 bottom-0 bg-bg p-6 flex flex-col">
-          {[...items, { href: "/login", label: "Log in" }].map((n) => (
+          {items.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="display text-5xl py-3 border-b border-line hover:text-accent-hi">{n.label}</Link>
           ))}
         </nav>
