@@ -29,10 +29,10 @@ export default async function SongPage({ params }: PageProps<"/albums/[slug]/[tr
     <div className="wrap pt-14">
       <nav aria-label="Breadcrumb" className="kicker mb-8"><Link href={`/albums/${album.slug}`} className="hover:text-ink">{album.title}</Link> / {t.title}</nav>
       <div className="grid gap-10 md:grid-cols-[16rem_1fr] md:items-end">
-        <div className="relative aspect-square overflow-hidden bg-card"><Artwork variant="cover" hue={album.hue} label={album.title} imageUrl={album.imageUrl} /></div>
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-card"><Artwork variant="cover" hue={album.hue} label={album.title} imageUrl={album.imageUrl} /></div>
         <div>
           <p className="kicker !text-accent-hi">Song · Track {t.number} of {album.tracks.length}</p>
-          <h1 className="display mt-2 text-6xl sm:text-8xl [text-wrap:balance]">{t.title}</h1>
+          <h1 className="display mt-2 text-4xl sm:text-5xl [text-wrap:balance]">{t.title}</h1>
           <p className="mt-3 text-xl"><Link href={`/bands/${band.slug}`} className="underline decoration-accent underline-offset-4 hover:text-accent-hi">{band.name}</Link></p>
         </div>
       </div>
@@ -46,7 +46,7 @@ export default async function SongPage({ params }: PageProps<"/albums/[slug]/[tr
         <section aria-labelledby="lyrics">
           <h2 id="lyrics" className="kicker mb-4 !text-accent-hi">Lyrics</h2>
           {/* Licensed lyrics slot: render here when a licensed/authorised source supplies text. */}
-          <div className="border border-dashed border-line p-6">
+          <div className="rounded-xl bg-bg2 p-6">
             <p className="font-semibold">Lyrics are not available</p>
             <p className="mt-2 text-sm text-muted">BANDORA only displays lyrics supplied by a licensed provider or the rights holder. Nothing here is scraped or copied. When a license is in place, authorised lyrics will appear in this section.</p>
           </div>

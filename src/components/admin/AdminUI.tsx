@@ -15,7 +15,7 @@ export const inputCls = "w-full bg-bg border border-line px-3 py-2.5 text-sm tex
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[90] grid place-items-center bg-black/30 p-4" onClick={onClose}>
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-center justify-between">
           <h2 className="display text-3xl">{title}</h2>
@@ -29,7 +29,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 
 export function LinkBadge({ linked }: { linked: boolean }) {
   return (
-    <span className={`inline-block border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-widest ${linked ? "border-emerald-500/50 text-emerald-400" : "border-line text-muted"}`}>
+    <span className={`inline-block border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-widest ${linked ? "border-emerald-600/40 text-emerald-700" : "border-line text-muted"}`}>
       {linked ? "Linked" : "Not linked"}
     </span>
   );
@@ -63,7 +63,7 @@ export function MembersEditor({ value, onChange }: { value: MemberDraft[]; onCha
             <span className="flex justify-end">
               <button type="button" className={miniBtn} disabled={i === 0} onClick={() => onChange(move(value, i, -1))} aria-label="Move up">↑</button>
               <button type="button" className={miniBtn} disabled={i === value.length - 1} onClick={() => onChange(move(value, i, 1))} aria-label="Move down">↓</button>
-              <button type="button" className={`${miniBtn} hover:!text-accent-hi`} onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label="Remove member">✕</button>
+              <button type="button" className={`${miniBtn} hover:!text-red-600`} onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label="Remove member">✕</button>
             </span>
           </div>
         ))}
@@ -92,7 +92,7 @@ export function TracksEditor({ value, onChange }: { value: TrackDraft[]; onChang
             <span className="flex justify-end">
               <button type="button" className={miniBtn} disabled={i === 0} onClick={() => onChange(move(value, i, -1))} aria-label="Move up">↑</button>
               <button type="button" className={miniBtn} disabled={i === value.length - 1} onClick={() => onChange(move(value, i, 1))} aria-label="Move down">↓</button>
-              <button type="button" className={`${miniBtn} hover:!text-accent-hi`} onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label="Remove track">✕</button>
+              <button type="button" className={`${miniBtn} hover:!text-red-600`} onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label="Remove track">✕</button>
             </span>
           </div>
         ))}

@@ -10,7 +10,7 @@ export default async function AlbumsPage() {
   return (
     <div className="wrap pt-14">
       <p className="kicker !text-accent-hi mb-3">The shelf</p>
-      <h1 className="display text-6xl sm:text-8xl mb-10">Albums</h1>
+      <h1 className="display text-4xl sm:text-5xl mb-10">Albums</h1>
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-t border-line pt-8 md:grid-cols-4 lg:grid-cols-6">
         {sorted.map((a) => <AlbumCard key={a.slug} album={a} bandName={bands.find((b) => b.slug === a.bandSlug)?.name} />)}
       </div>

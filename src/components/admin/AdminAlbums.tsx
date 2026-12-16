@@ -95,7 +95,7 @@ export function AdminAlbums({ initial, bands, persist }: { initial: Album[]; ban
                 <td className="p-3"><LinkBadge linked={!!a.spotifyAlbumId} /></td>
                 <td className="p-3 text-right whitespace-nowrap">
                   <button className="kicker hover:text-ink" onClick={() => setDraft(toDraft(a))}>Edit</button>
-                  <button className="kicker ml-4 hover:text-accent-hi" onClick={() => remove(a)}>Delete</button>
+                  <button className="kicker ml-4 hover:text-red-600" onClick={() => remove(a)}>Delete</button>
                 </td>
               </tr>
             ))}

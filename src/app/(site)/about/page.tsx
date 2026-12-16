@@ -8,7 +8,7 @@ export default function AboutPage() {
   return (
     <div className="wrap pt-14 max-w-4xl mx-0 sm:mx-auto">
       <p className="kicker !text-accent-hi mb-3">About</p>
-      <h1 className="display text-6xl sm:text-8xl">A World of Bands. One Music Archive.</h1>
+      <h1 className="display text-4xl sm:text-5xl">A World of Bands. One Music Archive.</h1>
       <div className="mt-10 space-y-6 text-lg leading-relaxed">
         <p>BANDORA is a global music encyclopedia for people who read the liner notes: band histories, line-ups, discographies and songs, in one consistent archive.</p>
         <p>Music plays through Spotify. BANDORA links to and embeds official Spotify pages, and enriches records with open metadata from MusicBrainz. Lyrics are shown only when supplied by a licensed source.</p>

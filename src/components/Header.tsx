@@ -13,10 +13,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur">
       <div className="wrap flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="display text-2xl tracking-wider">BAND<span className="text-accent">O</span>RA</Link>
+        <Link href="/" className="text-sm font-semibold tracking-[.2em]">BAND<span className="text-accent">O</span>RA</Link>
         <nav aria-label="Primary" className="hidden lg:flex gap-8">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-sm uppercase tracking-[.14em] text-muted hover:text-ink transition-colors">{n.label}</Link>
+            <Link key={n.href} href={n.href} className="text-sm text-muted hover:text-ink transition-colors">{n.label}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-1">

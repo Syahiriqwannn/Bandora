@@ -31,7 +31,7 @@ export function LoginForm() {
     <form onSubmit={submit} className="mt-8 grid max-w-sm gap-4">
       <Field label="Email"><input name="email" type="email" required autoComplete="username" className={inputCls} /></Field>
       <Field label="Password"><input name="password" type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} className={inputCls} /></Field>
-      {error && <p role="alert" className="text-sm text-accent-hi">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <button className="btn btn-primary justify-center" disabled={pending}>{pending ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}</button>
       <button type="button" className="kicker text-left hover:text-ink" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(""); }}>
         {mode === "in" ? "First time? Create the admin account" : "Already have an account? Sign in"}

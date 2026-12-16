@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="mt-32 border-t border-line bg-bg2">
       <div className="wrap grid gap-12 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <p className="display text-4xl">BAND<span className="text-accent">O</span>RA</p>
+          <p className="text-sm font-semibold tracking-[.2em]">BAND<span className="text-accent">O</span>RA</p>
           <p className="mt-4 max-w-sm text-muted">A World of Bands. One Music Archive. An independent encyclopedia for people who read the liner notes.</p>
         </div>
         <nav aria-label="Footer">

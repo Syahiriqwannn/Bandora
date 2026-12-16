@@ -26,10 +26,10 @@ export default async function AlbumPage({ params }: PageProps<"/albums/[slug]">)
     <div className="wrap pt-14">
       <nav aria-label="Breadcrumb" className="kicker mb-8"><Link href="/albums" className="hover:text-ink">Albums</Link> / {album.title}</nav>
       <div className="grid gap-10 md:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
-        <div className="relative aspect-square w-full overflow-hidden bg-card"><Artwork variant="cover" hue={album.hue} label={album.title} imageUrl={album.imageUrl} /></div>
+        <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-card"><Artwork variant="cover" hue={album.hue} label={album.title} imageUrl={album.imageUrl} /></div>
         <div>
           <p className="kicker !text-accent-hi">{album.type}</p>
-          <h1 className="display mt-2 text-6xl sm:text-8xl">{album.title}</h1>
+          <h1 className="display mt-2 text-4xl sm:text-5xl">{album.title}</h1>
           <p className="mt-3 text-2xl"><Link href={`/bands/${band.slug}`} className="underline decoration-accent underline-offset-4 hover:text-accent-hi">{band.name}</Link></p>
           <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
             {[["Released", longDate(album.releaseDate)], ["Genre", album.genre], ["Label", album.label], ["Length", `${album.tracks.length} tracks · ${Math.round(total / 60)} min`]].map(([k, v]) => (

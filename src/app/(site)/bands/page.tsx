@@ -11,7 +11,7 @@ export default async function BandsPage() {
   return (
     <div className="wrap pt-14">
       <p className="kicker !text-accent-hi mb-3">The archive</p>
-      <h1 className="display text-6xl sm:text-8xl mb-10">Explore Bands</h1>
+      <h1 className="display text-4xl sm:text-5xl mb-10">Explore Bands</h1>
       <Suspense fallback={<p className="py-20 text-muted" role="status">Loading bands…</p>}>
         <ExploreClient bands={bands} genres={genres.map((g) => g.name)} countries={countries} />
       </Suspense>

@@ -26,10 +26,10 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
   return (
     <>
       <section className="relative isolate border-b border-line">
-        <div className="absolute inset-0 -z-10"><Artwork hue={band.hue} label={band.name} imageUrl={band.imageUrl} /><div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/50 to-bg/20" /></div>
-        <div className="wrap flex min-h-[62vh] flex-col justify-end pb-10 pt-32">
+        <div className="absolute inset-0 -z-10"><Artwork hue={band.hue} label={band.name} imageUrl={band.imageUrl} /><div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-bg/30" /></div>
+        <div className="wrap flex min-h-[38vh] flex-col justify-end pb-10 pt-24">
           <nav aria-label="Breadcrumb" className="kicker mb-5"><Link href="/bands" className="hover:text-ink">Bands</Link> / {band.name}</nav>
-          <h1 className="display text-[clamp(3.5rem,12vw,11rem)]">{band.name}</h1>
+          <h1 className="display text-[clamp(2.5rem,7vw,5rem)]">{band.name}</h1>
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
             {[["Origin", `${band.city}, ${band.country}`], ["Formed", String(band.formed)], ["Genre", band.genres.join(", ")]].map(([k, v]) => (
               <div key={k}><dt className="kicker">{k}</dt><dd className="mt-1 font-semibold">{v}</dd></div>))}
@@ -39,7 +39,7 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
 
       <div className="wrap mt-16 grid gap-16 lg:grid-cols-[2fr_1fr]">
         <section aria-labelledby="about">
-          <p className="display text-3xl sm:text-4xl text-ink/90 [text-wrap:balance]">{band.tagline}</p>
+          <p className="display text-2xl sm:text-3xl text-ink/90 [text-wrap:balance]">{band.tagline}</p>
           <p className="mt-6 text-lg text-muted">{band.bio}</p>
           <h2 id="about" className="kicker mt-12 mb-4 !text-accent-hi">About the band</h2>
           <div className="space-y-5 text-lg leading-relaxed max-w-prose">{band.history.map((p, i) => <p key={i}>{p}</p>)}</div>
@@ -55,7 +55,7 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
         <ul id="members" className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {[...active, ...former].map((m) => (
             <li key={m.name}>
-              <div className="relative aspect-[3/4] overflow-hidden bg-card"><Artwork hue={band.hue + m.name.length * 7} label={m.name.split(" ").map((n) => n[0]).join("")} /></div>
+              <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-card"><Artwork hue={band.hue + m.name.length * 7} label={m.name.split(" ").map((n) => n[0]).join("")} /></div>
               <h3 className="mt-3 font-semibold">{m.name}</h3>
               <p className="text-sm text-muted">{m.role}</p>
               <p className="mt-1 text-xs uppercase tracking-[.14em]"><span className={m.active ? "text-accent-hi" : "text-muted"}>{m.active ? "Active" : "Former"}</span> <span className="text-muted">· {m.years}</span></p>

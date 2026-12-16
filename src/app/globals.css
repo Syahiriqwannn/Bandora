@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #101010;
-  --bg-2: #1b1b1b;
-  --card: #202020;
-  --text: #f2f0ea;
-  --muted: #a3a3a3;
-  --accent: #a33b36;
-  --accent-hi: #c4504a;
-  --line: #303030;
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-2: #fafafa;
+  --card: #f4f4f5;
+  --text: #111111;
+  --muted: #6b6b6b;
+  --accent: #111111;
+  --accent-hi: #525252;
+  --line: #ebebeb;
 }
 
 @theme inline {
@@ -20,25 +21,25 @@
   --color-accent: var(--accent);
   --color-accent-hi: var(--accent-hi);
   --color-line: var(--line);
-  --font-display: var(--font-anton), "Impact", sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
 html { background: var(--bg); scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
-::selection { background: var(--accent); color: var(--text); }
+::selection { background: var(--accent); color: var(--bg); }
 
-.display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; }
-.kicker { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+.kicker { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 .wrap { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
 
 :focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
 
-.btn { display: inline-flex; align-items: center; gap: .6rem; padding: .85rem 1.5rem; font-weight: 600; font-size: .85rem;
-  letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--text); transition: background .25s, color .25s, border-color .25s; }
-.btn:hover { background: var(--text); color: var(--bg); }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--text); }
-.btn-primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); color: var(--text); }
+.btn { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.4rem; font-weight: 500; font-size: .875rem;
+  border-radius: 9999px; border: 1px solid var(--line); transition: background .25s, color .25s, border-color .25s; }
+.btn:hover { border-color: var(--text); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn-primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); color: var(--bg); }
 
 .lift { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .group:hover .lift { transform: scale(1.04); }

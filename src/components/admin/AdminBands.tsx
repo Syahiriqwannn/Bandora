@@ -81,7 +81,7 @@ export function AdminBands({ initial, persist }: { initial: Band[]; persist: boo
                 <td className="p-3"><LinkBadge linked={!!b.spotifyArtistId} /></td>
                 <td className="p-3 text-right whitespace-nowrap">
                   <button className="kicker hover:text-ink" onClick={() => setDraft(toDraft(b))}>Edit</button>
-                  <button className="kicker ml-4 hover:text-accent-hi" onClick={() => remove(b)}>Delete</button>
+                  <button className="kicker ml-4 hover:text-red-600" onClick={() => remove(b)}>Delete</button>
                 </td>
               </tr>
             ))}

@@ -5,7 +5,7 @@ import type { Band } from "@/lib/types";
 import { BandCard, BandRow } from "./Cards";
 
 const PAGE = 9;
-const field = "w-full bg-bg2 border border-line px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent";
+const field = "w-full rounded-lg bg-bg border border-line px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent";
 
 export function ExploreClient({ bands, genres, countries }: { bands: Band[]; genres: string[]; countries: string[] }) {
   const params = useSearchParams();
@@ -47,16 +47,16 @@ export function ExploreClient({ bands, genres, countries }: { bands: Band[]; gen
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <p className="text-sm text-muted" aria-live="polite">{results.length} {results.length === 1 ? "band" : "bands"}{dirty && <> · <button onClick={reset} className="underline hover:text-ink">Clear filters</button></>}</p>
-        <div className="flex border border-line" role="group" aria-label="View">
+        <div className="flex overflow-hidden rounded-full border border-line" role="group" aria-label="View">
           {(["grid", "list"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={`px-4 py-2 text-xs uppercase tracking-[.14em] ${view === v ? "bg-ink text-bg" : "text-muted hover:text-ink"}`}>{v}</button>
+            <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={`px-4 py-2 text-xs capitalize ${view === v ? "bg-ink text-bg" : "text-muted hover:text-ink"}`}>{v}</button>
           ))}
         </div>
       </div>
 
       {results.length === 0 ? (
         <div className="mt-16 border border-dashed border-line py-20 text-center">
-          <p className="display text-4xl">No bands found</p>
+          <p className="display text-2xl">No bands found</p>
           <p className="mt-2 text-muted">Nothing matches those filters yet.</p>
           <button onClick={reset} className="btn mt-6">Clear filters</button>
         </div>
