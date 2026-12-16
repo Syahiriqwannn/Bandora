@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { currentAdmin } from "@/lib/admin-auth";
 import { canWrite, hasAuth } from "@/lib/config";
 import { SignOutButton } from "@/components/admin/SignOutButton";
+import { AdminSkeleton } from "@/components/Skeletons";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -48,7 +49,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             Demo mode: Neon isn&apos;t fully configured, so edits work on this page only and reset on refresh. See .env.example.
           </p>
         )}
-        <div className="mt-8"><Suspense fallback={<p className="text-muted">Loading…</p>}>{children}</Suspense></div>
+        <div className="mt-8"><Suspense fallback={<AdminSkeleton />}>{children}</Suspense></div>
       </main>
     </>
   );

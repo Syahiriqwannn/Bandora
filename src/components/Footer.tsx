@@ -3,8 +3,8 @@ import { NAV } from "./Header";
 
 export function Footer() {
   return (
-    <footer className="mt-32 border-t border-line bg-bg2">
-      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
+    <footer className="mt-20 border-t border-line bg-bg2">
+      <div className="wrap grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <p className="text-sm font-semibold tracking-[.2em]">BAND<span className="text-accent">O</span>RA</p>
           <p className="mt-4 max-w-sm text-muted">A World of Bands. One Music Archive. An independent encyclopedia for people who read the liner notes.</p>

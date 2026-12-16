@@ -25,9 +25,9 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
 
   return (
     <>
-      <section className="relative isolate border-b border-line">
-        <div className="absolute inset-0 -z-10"><Artwork hue={band.hue} label={band.name} imageUrl={band.imageUrl} /><div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-bg/30" /></div>
-        <div className="wrap flex min-h-[38vh] flex-col justify-end pb-10 pt-24">
+      <section className="border-b border-line">
+        <div className="wrap grid items-center gap-10 py-10 md:grid-cols-[1.3fr_1fr]">
+        <div>
           <nav aria-label="Breadcrumb" className="kicker mb-5"><Link href="/bands" className="hover:text-ink">Bands</Link> / {band.name}</nav>
           <h1 className="display text-[clamp(2.5rem,7vw,5rem)]">{band.name}</h1>
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
@@ -35,9 +35,11 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
               <div key={k}><dt className="kicker">{k}</dt><dd className="mt-1 font-semibold">{v}</dd></div>))}
           </dl>
         </div>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-card"><Artwork hue={band.hue} label={band.name} imageUrl={band.imageUrl} /></div>
+        </div>
       </section>
 
-      <div className="wrap mt-16 grid gap-16 lg:grid-cols-[2fr_1fr]">
+      <div className="wrap mt-12 grid gap-12 lg:grid-cols-[2fr_1fr]">
         <section aria-labelledby="about">
           <p className="display text-2xl sm:text-3xl text-ink/90 [text-wrap:balance]">{band.tagline}</p>
           <p className="mt-6 text-lg text-muted">{band.bio}</p>
@@ -50,7 +52,7 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
         </aside>
       </div>
 
-      <section className="wrap mt-24" aria-labelledby="members">
+      <section className="wrap mt-16" aria-labelledby="members">
         <SectionHeading kicker="The line-up" title="Band Members" />
         <ul id="members" className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {[...active, ...former].map((m) => (
@@ -64,14 +66,14 @@ export default async function BandPage({ params }: PageProps<"/bands/[slug]">) {
         </ul>
       </section>
 
-      <section className="wrap mt-24">
+      <section className="wrap mt-16">
         <SectionHeading kicker="Records" title="Discography" />
         {albums.length === 0 ? <p className="text-muted">No releases catalogued yet.</p> : (
           <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">{albums.map((a) => <AlbumCard key={a.slug} album={a} />)}</div>)}
       </section>
 
       {related.length > 0 && (
-        <section className="wrap mt-24">
+        <section className="wrap mt-16">
           <SectionHeading kicker="If you like this" title="Related Bands" />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((b) => <BandCard key={b.slug} band={b} ratio="aspect-square" />)}</div>
         </section>
