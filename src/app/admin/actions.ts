@@ -3,7 +3,10 @@ import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
 import { canWrite } from "@/lib/config";
 import { db } from "@/lib/db/pool";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { randomUUID } from "node:crypto";
 import { albumToRow, bandToRow, genreToRow } from "@/lib/mappers";
+import { BUCKET, hasStorage, s3 } from "@/lib/storage";
 import { albums as seedAlbums, bands as seedBands, genres as seedGenres } from "@/data/seed";
 import type { Album, Band } from "@/lib/types";
 
@@ -12,7 +15,7 @@ export type Result = { ok: true } | { ok: false; error: string };
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const TYPES = ["Album", "EP", "Single", "Live"];
 
-async function guard(): Promise<Result | null> {
+async function guard(): Promise<{ ok: false; error: string } | null> {
   await requireAdmin();
   if (!canWrite) return { ok: false, error: "Neon is not fully configured for writes (DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_COOKIE_SECRET)." };
   return null;
@@ -84,6 +87,34 @@ export async function upsertAlbum(album: Album): Promise<Result> {
 export async function deleteAlbum(slug: string): Promise<Result> {
   const blocked = await guard(); if (blocked) return blocked;
   return run(() => db().query("delete from albums where slug = $1", [slug]));
+}
+
+const IMAGE_TYPES: { type: string; ext: string; magic: (b: Uint8Array) => boolean }[] = [
+  { type: "image/jpeg", ext: "jpg", magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { type: "image/png", ext: "png", magic: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 },
+  { type: "image/webp", ext: "webp", magic: (b) => b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 },
+];
+
+/**
+ * Stores an image in the private bucket and returns the URL the site serves it from.
+ * The browser resizes first; here we only check size and that the bytes really are an image.
+ */
+export async function uploadImage(form: FormData): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const blocked = await guard(); if (blocked) return blocked;
+  if (!hasStorage) return { ok: false, error: "Object storage is not configured (AWS_* env vars)." };
+  const file = form.get("file"), kind = form.get("kind"), slug = form.get("slug");
+  if (!(file instanceof File)) return { ok: false, error: "No file received." };
+  if (kind !== "bands" && kind !== "albums") return { ok: false, error: "Invalid upload target." };
+  if (typeof slug !== "string" || !SLUG.test(slug)) return { ok: false, error: "Save the name first so the image has a valid folder." };
+  if (file.size === 0 || file.size > 3 * 1024 * 1024) return { ok: false, error: "Image must be under 3 MB." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kindInfo = IMAGE_TYPES.find((t) => t.magic(bytes));
+  if (!kindInfo) return { ok: false, error: "Only JPEG, PNG or WebP images are allowed." };
+  const key = `${kind}/${slug}/${randomUUID()}.${kindInfo.ext}`;
+  try {
+    await s3().send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: bytes, ContentType: kindInfo.type, CacheControl: "public, max-age=31536000, immutable" }));
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Upload failed." }; }
+  return { ok: true, url: `/img/${key}` };
 }
 
 /** Copies the fictional demo catalogue into Neon in one transaction. Safe to re-run (upsert). */

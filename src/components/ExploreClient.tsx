@@ -1,10 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Band } from "@/lib/types";
 import { BandCard, BandRow } from "./Cards";
+import { Pager } from "./Pager";
 
-const PAGE = 9;
+const PAGE = 12;
 const field = "w-full rounded-lg bg-bg border border-line px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent";
 
 export function ExploreClient({ bands, genres, countries }: { bands: Band[]; genres: string[]; countries: string[] }) {
@@ -15,7 +16,8 @@ export function ExploreClient({ bands, genres, countries }: { bands: Band[]; gen
   const [era, setEra] = useState("");
   const [sort, setSort] = useState("az");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [shown, setShown] = useState(PAGE);
+  const [page, setPage] = useState(1);
+  const top = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -29,11 +31,14 @@ export function ExploreClient({ bands, genres, countries }: { bands: Band[]; gen
   }, [bands, q, genre, country, era, sort]);
 
   const dirty = q || genre || country || era;
-  const reset = () => { setQ(""); setGenre(""); setCountry(""); setEra(""); setShown(PAGE); };
-  const on = <T,>(set: (v: T) => void) => (v: T) => { set(v); setShown(PAGE); };
+  const reset = () => { setQ(""); setGenre(""); setCountry(""); setEra(""); setPage(1); };
+  const pages = Math.max(1, Math.ceil(results.length / PAGE));
+  const go = (p: number) => { setPage(p); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const visible = results.slice((Math.min(page, pages) - 1) * PAGE, Math.min(page, pages) * PAGE);
+  const on = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1); };
 
   return (
-    <div>
+    <div ref={top} className="scroll-mt-24">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 border-y border-line py-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
         <label className="sm:col-span-2 lg:col-span-1"><span className="sr-only">Search bands by name</span>
           <input type="search" value={q} onChange={(e) => on(setQ)(e.target.value)} placeholder="Search bands by name…" className={field} /></label>
@@ -61,14 +66,12 @@ export function ExploreClient({ bands, genres, countries }: { bands: Band[]; gen
           <button onClick={reset} className="btn mt-6">Clear filters</button>
         </div>
       ) : view === "grid" ? (
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">{results.slice(0, shown).map((b) => <BandCard key={b.slug} band={b} />)}</div>
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">{visible.map((b) => <BandCard key={b.slug} band={b} />)}</div>
       ) : (
-        <div className="mt-6 border-t border-line">{results.slice(0, shown).map((b) => <BandRow key={b.slug} band={b} />)}</div>
+        <div className="mt-6 border-t border-line">{visible.map((b) => <BandRow key={b.slug} band={b} />)}</div>
       )}
 
-      {results.length > shown && (
-        <div className="mt-12 text-center"><button onClick={() => setShown(shown + PAGE)} className="btn">Load more ({results.length - shown} left)</button></div>
-      )}
+      <Pager page={Math.min(page, pages)} pages={pages} onChange={go} className="mt-12" />
     </div>
   );
 }
